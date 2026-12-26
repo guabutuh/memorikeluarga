@@ -162,6 +162,10 @@ export function formatPhotoTitle(rawName, albumKey, indexInAlbum, lang = 'id', m
   return name;
 }
 
+export function getDriveDownloadUrl(id) {
+  return `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
+}
+
 export function normalizeDrivePhotos(rawPhotos) {
   if (!Array.isArray(rawPhotos)) return [];
   const counters = new Map();
@@ -197,6 +201,8 @@ export function normalizeDrivePhotos(rawPhotos) {
       source: 'drive',
       thumbSrc: `https://drive.google.com/thumbnail?id=${item.id}&sz=w640`,
       previewSrc: isVideo ? `https://drive.google.com/file/d/${item.id}/preview` : '',
+      downloadUrl: getDriveDownloadUrl(item.id),
+      driveViewUrl: `https://drive.google.com/file/d/${item.id}/view`,
       src: isVideo
         ? `https://drive.google.com/file/d/${item.id}/view`
         : `https://drive.google.com/thumbnail?id=${item.id}&sz=w2000`,
@@ -236,6 +242,8 @@ export function normalizeLocalPhotos(rawLocal) {
       source: 'local',
       thumbSrc: item.dataUrl || item.thumbSrc || item.src,
       previewSrc: '',
+      downloadUrl: item.dataUrl || item.src,
+      driveViewUrl: '',
       src: item.dataUrl || item.src,
     };
   });
@@ -377,48 +385,59 @@ export function buildDecadeGroups(photos, lang = 'id') {
 }
 
 /**
- * Selects an honest flashback photo: exact month+day from a prior year first,
- * otherwise same month from an earlier year, otherwise the oldest dated archive photo.
+ * Pinned hero photo for the annual family link (currently Lebaran 2026 full-family portrait).
+ * Next year, replace this ID with the new year's Lebaran group photo ID, or set to '' for auto-pick.
+ */
+export const FEATURED_PHOTO_ID = '1OvEHd_krMYP6wXODQkcI5WY1rr4e2upH';
+
+/**
+ * Picks the main Lebaran photo for the home spotlight:
+ * 1. Pinned FEATURED_PHOTO_ID (if present in archive)
+ * 2. Latest photo from 'LEBARAN' or 'day 1' album in the newest year
+ * 3. Latest photo overall
  */
 export function pickFlashbackPhoto(photos, lang = 'id') {
-  const dated = photos.filter((p) => p.dateObj && p.datePrecision === 'day' && p.mediaType !== 'video');
-  if (dated.length === 0) return null;
+  const images = photos.filter((p) => p.mediaType !== 'video');
+  if (images.length === 0) return null;
 
-  const today = new Date();
-  const thisMonth = today.getMonth();
-  const thisDay = today.getDate();
-  const thisYear = today.getFullYear();
+  const pinned = FEATURED_PHOTO_ID
+    ? images.find((p) => p.id === FEATURED_PHOTO_ID)
+    : null;
 
-  const exactMatch = dated.find(
-    (p) => p.dateObj.getMonth() === thisMonth && p.dateObj.getDate() === thisDay && p.dateObj.getFullYear() < thisYear
-  );
-  if (exactMatch) {
-    const yearsAgo = thisYear - exactMatch.dateObj.getFullYear();
+  if (pinned) {
+    const yr = pinned.year || new Date().getFullYear();
     return {
-      photo: exactMatch,
-      tag: lang === 'id' ? 'Kenangan hari ini' : 'On this day',
-      subNote: lang === 'id' ? `${yearsAgo} tahun yang lalu` : `${yearsAgo} years ago`,
+      photo: pinned,
+      isFeaturedLebaran: true,
+      tag: `Lebaran ${yr}`,
+      headline:
+        lang === 'id' ? `Foto keluarga Lebaran ${yr}` : `Lebaran ${yr} family photo`,
+      subNote: formatPhotoDateLabel(pinned, lang),
     };
   }
 
-  const sameMonth = dated
-    .filter((p) => p.dateObj.getMonth() === thisMonth && p.dateObj.getFullYear() < thisYear)
-    .sort((a, b) => a.timestamp - b.timestamp)[0];
-  if (sameMonth) {
-    const yearsAgo = thisYear - sameMonth.dateObj.getFullYear();
-    const monthName = formatLongMonth(thisMonth, lang);
-    return {
-      photo: sameMonth,
-      tag: lang === 'id' ? `Kilas balik ${monthName}` : `${monthName} flashback`,
-      subNote: lang === 'id' ? `${yearsAgo} tahun yang lalu` : `${yearsAgo} years ago`,
-    };
-  }
+  const lebaranImages = images
+    .filter((p) => p.albumKey === 'LEBARAN' || p.albumKey === 'day 1')
+    .sort((a, b) => b.timestamp - a.timestamp);
 
-  const oldest = [...dated].sort((a, b) => a.timestamp - b.timestamp)[0];
+  const chosen = lebaranImages[0] || [...images].sort((a, b) => b.timestamp - a.timestamp)[0];
+  const yr = chosen.year || '';
   return {
-    photo: oldest,
-    tag: lang === 'id' ? 'Arsip terlama' : 'Earliest archive photo',
-    subNote: formatShortDate(oldest.dateObj, lang),
+    photo: chosen,
+    isFeaturedLebaran: Boolean(lebaranImages[0]),
+    tag: lebaranImages[0]
+      ? yr
+        ? `Lebaran ${yr}`
+        : 'Lebaran'
+      : lang === 'id'
+        ? 'Foto terbaru'
+        : 'Latest photo',
+    headline: lebaranImages[0]
+      ? lang === 'id'
+        ? `Foto keluarga Lebaran ${yr}`.trim()
+        : `Lebaran ${yr} family photo`.trim()
+      : chosen.displayTitle,
+    subNote: formatPhotoDateLabel(chosen, lang),
   };
 }
 
@@ -526,8 +545,12 @@ export const COPY = {
     nextPhoto: 'Berikutnya',
     zoomIn: 'Perbesar',
     zoomOut: 'Perkecil',
-    downloadBtn: 'Unduh resolusi asli',
-    openOriginalBtn: 'Buka foto penuh',
+    downloadBtn: 'Unduh file asli',
+    downloadShort: 'Unduh',
+    downloadPhotoBtn: 'Unduh foto asli',
+    downloadVideoBtn: 'Unduh video asli',
+    openInDriveLink: 'Buka di Google Drive',
+    openOriginalBtn: 'Unduh foto asli',
     editInfoBtn: 'Ubah',
     saveBtn: 'Simpan',
     cancelBtn: 'Batal',
@@ -615,7 +638,7 @@ export const COPY = {
     toastDeleted: 'Foto berhasil dihapus.',
     toastStorySaved: 'Catatan foto berhasil disimpan.',
     toastCommentAdded: 'Kenangan berhasil ditambahkan.',
-    toastDownloaded: 'Foto mulai diunduh.',
+    toastDownloaded: 'File asli sedang diunduh.',
     toastOpenedDrive: 'Foto ukuran penuh dibuka di tab baru.',
     toastDownloadError: 'Foto gagal dibuka. Periksa koneksi internet Anda.',
 
@@ -716,7 +739,11 @@ export const COPY = {
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     downloadBtn: 'Download original',
-    openOriginalBtn: 'Open full photo',
+    downloadShort: 'Download',
+    downloadPhotoBtn: 'Download original photo',
+    downloadVideoBtn: 'Download original video',
+    openInDriveLink: 'Open in Google Drive',
+    openOriginalBtn: 'Download original photo',
     editInfoBtn: 'Edit',
     saveBtn: 'Save',
     cancelBtn: 'Cancel',
@@ -804,7 +831,7 @@ export const COPY = {
     toastDeleted: 'Photo deleted.',
     toastStorySaved: 'Photo details saved.',
     toastCommentAdded: 'Memory note added.',
-    toastDownloaded: 'Download started.',
+    toastDownloaded: 'Original file download started.',
     toastOpenedDrive: 'Full-size photo opened in a new tab.',
     toastDownloadError: 'Could not open photo. Check your internet connection.',
 

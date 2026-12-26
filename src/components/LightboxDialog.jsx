@@ -200,24 +200,16 @@ export default function LightboxDialog({
                     <span>{zoomed ? d.zoomOut : d.zoomIn}</span>
                   </button>
                 )}
-                <button
-                  type="button"
+                <a
+                  href={photo.downloadUrl}
+                  download={photo.source === 'local' ? photo.fileName || `${photo.rawName || 'omaopa'}.jpg` : undefined}
+                  rel="noopener noreferrer"
                   className="btn btn-primary btn-sm"
                   onClick={() => onDownload(photo)}
                 >
-                  {photo.source === 'local' ? (
-                    <Download size={16} strokeWidth={1.5} aria-hidden="true" />
-                  ) : (
-                    <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" />
-                  )}
-                  <span>
-                    {photo.source === 'local'
-                      ? d.downloadBtn
-                      : isVideo
-                        ? d.openFullVideo
-                        : d.openOriginalBtn}
-                  </span>
-                </button>
+                  <Download size={16} strokeWidth={1.6} aria-hidden="true" />
+                  <span>{isVideo ? d.downloadVideoBtn : d.downloadPhotoBtn}</span>
+                </a>
               </div>
             </div>
 
@@ -552,6 +544,19 @@ export default function LightboxDialog({
             {/* Technical metadata & delete local */}
             <section className="story-section">
               {isVideo && <p className="field-hint">{d.videoPlayerNote}</p>}
+              {photo.source === 'drive' && photo.driveViewUrl && (
+                <div>
+                  <a
+                    href={photo.driveViewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-quiet btn-sm"
+                  >
+                    <ExternalLink size={15} strokeWidth={1.5} aria-hidden="true" />
+                    <span>{d.openInDriveLink}</span>
+                  </a>
+                </div>
+              )}
               <p className="field-hint">{d.localMetaNote}</p>
               {photo.fileName && (
                 <p className="field-hint" style={{ overflowWrap: 'anywhere' }}>

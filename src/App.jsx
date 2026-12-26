@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Plus,
   Trash2,
+  Download,
 } from 'lucide-react';
 import Header from './components/Header';
 import PhotoCard from './components/PhotoCard';
@@ -413,23 +414,8 @@ export default function App() {
     await localforage.setItem(PEOPLE_STORAGE_KEY, next);
   };
 
-  const handleDownload = (photo) => {
-    try {
-      if (photo.source === 'local' && photo.src?.startsWith('data:')) {
-        const a = document.createElement('a');
-        a.href = photo.src;
-        a.download = `${photo.rawName || 'omaopa-photo'}.jpg`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        showToast(d.toastDownloaded, 'ok');
-      } else {
-        window.open(photo.src, '_blank', 'noopener,noreferrer');
-        showToast(d.toastOpenedDrive, 'ok');
-      }
-    } catch {
-      showToast(d.toastDownloadError, 'error');
-    }
+  const handleDownload = () => {
+    showToast(d.toastDownloaded, 'ok');
   };
 
   const textSizeOptions = [
@@ -522,6 +508,7 @@ export default function App() {
                 lang={lang}
                 d={d}
                 onOpen={(selected) => setLightboxPhotoId(selected.id)}
+                onDownloadStart={handleDownload}
               />
             ))}
           </div>
@@ -664,10 +651,13 @@ export default function App() {
                     <div>
                       <span className="tag">{flashback.tag}</span>
                     </div>
-                    <h2 className="spotlight-title">{flashback.photo.displayTitle}</h2>
+                    <h2 className="spotlight-title">
+                      {photoMeta[flashback.photo.id]?.title?.trim() ||
+                        flashback.headline ||
+                        flashback.photo.displayTitle}
+                    </h2>
                     <p className="spotlight-meta">
-                      {formatPhotoDateLabel(flashback.photo, lang)} •{' '}
-                      {getAlbumLabel(flashback.photo.albumKey, lang)} • {flashback.subNote}
+                      {flashback.subNote} • {getAlbumLabel(flashback.photo.albumKey, lang)}
                     </p>
                     {flashback.photo.desc && (
                       <p className="spotlight-desc">{flashback.photo.desc}</p>
@@ -680,9 +670,23 @@ export default function App() {
                       >
                         {d.openStoryBtn}
                       </button>
+                      <a
+                        href={flashback.photo.downloadUrl}
+                        download={
+                          flashback.photo.source === 'local'
+                            ? flashback.photo.fileName || `${flashback.photo.rawName || 'lebaran'}.jpg`
+                            : undefined
+                        }
+                        rel="noopener noreferrer"
+                        className="btn btn-secondary"
+                        onClick={handleDownload}
+                      >
+                        <Download size={16} strokeWidth={1.6} aria-hidden="true" />
+                        <span>{d.downloadShort}</span>
+                      </a>
                       <button
                         type="button"
-                        className="btn btn-secondary"
+                        className="btn btn-quiet"
                         onClick={() => {
                           setSelectedAlbum(flashback.photo.albumKey);
                           setActiveView('albums');
