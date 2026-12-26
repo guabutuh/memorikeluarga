@@ -7,7 +7,6 @@ import {
   Moon,
   Sun,
   BookOpen,
-  Lock,
 } from 'lucide-react';
 
 function BrandMark() {
@@ -39,7 +38,6 @@ export default function Header({
   d,
   activeView,
   onNavigate,
-  isUnlocked,
   onOpenUpload,
   lang,
   onToggleLang,
@@ -48,7 +46,6 @@ export default function Header({
   textSize,
   onChangeTextSize,
   onOpenGuide,
-  onLock,
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -83,9 +80,9 @@ export default function Header({
   ];
 
   const textSizes = [
-    { value: 'small', short: 'A-', label: d.textSmall },
     { value: 'normal', short: 'A', label: d.textNormal },
     { value: 'large', short: 'A+', label: d.textLarge },
+    { value: 'xlarge', short: 'A++', label: d.textXLarge },
   ];
 
   const handleNavClick = (viewId) => {
@@ -107,59 +104,58 @@ export default function Header({
             <span className="brand-name">OmaOpa</span>
           </button>
 
-          {isUnlocked && (
-            <nav className="desktop-nav" aria-label={lang === 'id' ? 'Navigasi utama' : 'Main navigation'}>
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="nav-btn"
-                  aria-current={activeView === item.id ? 'page' : undefined}
-                  onClick={() => handleNavClick(item.id)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </nav>
-          )}
+          <nav className="desktop-nav" aria-label={lang === 'id' ? 'Navigasi utama' : 'Main navigation'}>
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="nav-btn"
+                aria-current={activeView === item.id ? 'page' : undefined}
+                onClick={() => handleNavClick(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
 
           <div className="header-actions">
-            {isUnlocked && (
-              <>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm header-cta-full"
-                  onClick={onOpenUpload}
-                >
-                  <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{d.uploadCta}</span>
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-icon header-cta-compact"
-                  onClick={onOpenUpload}
-                  aria-label={d.uploadCta}
-                >
-                  <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              className="btn btn-primary btn-sm header-cta-full"
+              onClick={onOpenUpload}
+            >
+              <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span>{d.uploadCta}</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm header-cta-mobile"
+              onClick={onOpenUpload}
+            >
+              <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>{d.uploadShort}</span>
+            </button>
 
-            {/* Desktop settings popover */}
+            {/* Desktop settings popover with visible Indonesian label */}
             <div className="settings-anchor" ref={settingsRef}>
               <button
                 type="button"
-                className="btn btn-quiet btn-icon settings-btn-desktop"
+                className="btn btn-quiet btn-sm settings-btn-desktop"
                 aria-expanded={settingsOpen}
                 aria-controls="display-settings-popover"
-                aria-label={d.settingsLabel}
                 onClick={() => setSettingsOpen((prev) => !prev)}
               >
-                <SlidersHorizontal size={18} strokeWidth={1.5} aria-hidden="true" />
+                <SlidersHorizontal size={16} strokeWidth={1.5} aria-hidden="true" />
+                <span>{d.settingsLabel}</span>
               </button>
 
               {settingsOpen && (
-                <div id="display-settings-popover" className="settings-popover" role="region" aria-label={d.settingsLabel}>
+                <div
+                  id="display-settings-popover"
+                  className="settings-popover"
+                  role="region"
+                  aria-label={d.settingsLabel}
+                >
                   <div className="popover-row">
                     <span className="popover-label">{d.textSizeLabel}</span>
                     <div className="segmented" role="group" aria-label={d.textSizeLabel}>
@@ -205,35 +201,20 @@ export default function Header({
                     </button>
                   </div>
 
-                  {isUnlocked && (
-                    <>
-                      <div className="popover-divider" />
-                      <div className="popover-actions">
-                        <button
-                          type="button"
-                          className="btn btn-quiet btn-sm btn-full"
-                          onClick={() => {
-                            setSettingsOpen(false);
-                            onOpenGuide();
-                          }}
-                        >
-                          <BookOpen size={16} strokeWidth={1.5} aria-hidden="true" />
-                          <span>{d.guide}</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-quiet btn-sm btn-full"
-                          onClick={() => {
-                            setSettingsOpen(false);
-                            onLock();
-                          }}
-                        >
-                          <Lock size={16} strokeWidth={1.5} aria-hidden="true" />
-                          <span>{d.lock}</span>
-                        </button>
-                      </div>
-                    </>
-                  )}
+                  <div className="popover-divider" />
+                  <div className="popover-actions">
+                    <button
+                      type="button"
+                      className="btn btn-quiet btn-sm btn-full"
+                      onClick={() => {
+                        setSettingsOpen(false);
+                        onOpenGuide();
+                      }}
+                    >
+                      <BookOpen size={16} strokeWidth={1.5} aria-hidden="true" />
+                      <span>{d.guide}</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -260,45 +241,43 @@ export default function Header({
       {drawerOpen && (
         <div id="mobile-nav-drawer" className="mobile-drawer">
           <div className="container">
-            {isUnlocked && (
-              <>
-                <div className="mobile-nav-list">
-                  {navItems.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="nav-btn mobile-nav-item"
-                      aria-current={activeView === item.id ? 'page' : undefined}
-                      onClick={() => handleNavClick(item.id)}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
+            <div className="mobile-nav-list">
+              {navItems.map((item) => (
                 <button
+                  key={item.id}
                   type="button"
-                  className="btn btn-primary btn-full"
-                  style={{ marginBottom: 16 }}
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    onOpenUpload();
-                  }}
+                  className="nav-btn mobile-nav-item"
+                  aria-current={activeView === item.id ? 'page' : undefined}
+                  onClick={() => handleNavClick(item.id)}
                 >
-                  <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{d.uploadCta}</span>
+                  {item.label}
                 </button>
-              </>
-            )}
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-primary btn-full"
+              style={{ marginBottom: 16 }}
+              onClick={() => {
+                setDrawerOpen(false);
+                onOpenUpload();
+              }}
+            >
+              <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span>{d.uploadCta}</span>
+            </button>
 
             <div className="mobile-drawer-section">
-              <div className="popover-row">
+              <div className="field">
                 <span className="popover-label">{d.textSizeLabel}</span>
-                <div className="segmented" role="group" aria-label={d.textSizeLabel}>
+                <div className="segmented" role="group" aria-label={d.textSizeLabel} style={{ width: '100%' }}>
                   {textSizes.map((opt) => (
                     <button
                       key={opt.value}
                       type="button"
                       className="segmented-btn"
+                      style={{ flex: 1 }}
                       aria-pressed={textSize === opt.value}
                       onClick={() => onChangeTextSize(opt.value)}
                     >
@@ -333,32 +312,17 @@ export default function Header({
                 </div>
               </div>
 
-              {isUnlocked && (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  <button
-                    type="button"
-                    className="btn btn-quiet btn-sm"
-                    onClick={() => {
-                      setDrawerOpen(false);
-                      onOpenGuide();
-                    }}
-                  >
-                    <BookOpen size={16} strokeWidth={1.5} aria-hidden="true" />
-                    <span>{d.guide}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-quiet btn-sm"
-                    onClick={() => {
-                      setDrawerOpen(false);
-                      onLock();
-                    }}
-                  >
-                    <Lock size={16} strokeWidth={1.5} aria-hidden="true" />
-                    <span>{d.lock}</span>
-                  </button>
-                </div>
-              )}
+              <button
+                type="button"
+                className="btn btn-quiet btn-sm btn-full"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  onOpenGuide();
+                }}
+              >
+                <BookOpen size={16} strokeWidth={1.5} aria-hidden="true" />
+                <span>{d.guide}</span>
+              </button>
             </div>
           </div>
         </div>

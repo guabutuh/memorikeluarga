@@ -108,10 +108,10 @@
   color-scheme: dark;
 }
 
-/* Text size comfort options (16px default per spec) */
-html[data-text-size='small'] { font-size: 15px; }
-html[data-text-size='normal'] { font-size: 16px; }
-html[data-text-size='large'] { font-size: 18px; }
+/* Senior-friendly readable text sizes (comfortable 17px default) */
+html[data-text-size='normal'] { font-size: 17px; }
+html[data-text-size='large'] { font-size: 19px; }
+html[data-text-size='xlarge'] { font-size: 21px; }
 
 *,
 *::before,
@@ -250,36 +250,43 @@ textarea:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-4);
-  min-height: 68px;
+  gap: var(--sp-2);
+  min-height: 72px;
   padding-block: var(--sp-2);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
   border: 0;
-  padding: 0;
+  padding: 4px 2px;
   background: transparent;
   color: var(--ink);
   text-decoration: none;
   flex-shrink: 0;
+  min-height: 48px;
 }
 
 .brand-mark {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--r-sm);
   flex-shrink: 0;
 }
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.1;
+}
+
+@media (min-width: 640px) {
+  .brand { gap: var(--sp-3); }
+  .brand-mark { width: 34px; height: 34px; }
+  .brand-name { font-size: 1.3rem; }
 }
 
 /* Center nav on desktop */
@@ -289,20 +296,20 @@ textarea:disabled {
   gap: var(--sp-1);
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1024px) {
   .desktop-nav { display: flex; }
 }
 
 .nav-btn {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 48px;
   padding-inline: var(--sp-4);
   border: 0;
   border-radius: var(--r-card);
   background: transparent;
   color: var(--ink-secondary);
-  font-size: 0.9375rem;
+  font-size: 0.95rem;
   font-weight: 500;
   white-space: nowrap;
   position: relative;
@@ -378,7 +385,7 @@ textarea:disabled {
   padding-block: var(--sp-4);
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1024px) {
   .mobile-drawer { display: none; }
 }
 
@@ -422,15 +429,16 @@ textarea:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 40px;
-  min-height: 36px;
-  padding-inline: var(--sp-2);
+  min-width: 44px;
+  min-height: 42px;
+  padding-inline: 10px;
   border: 0;
   border-radius: var(--r-sm);
   background: transparent;
   color: var(--ink-secondary);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
+  white-space: nowrap;
   transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
@@ -453,11 +461,11 @@ textarea:disabled {
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  min-height: 44px;
+  min-height: 48px;
   padding-inline: var(--sp-4);
   border-radius: var(--r-card);
   border: 1px solid transparent;
-  font-size: 0.9375rem;
+  font-size: 0.95rem;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -539,11 +547,12 @@ textarea:disabled {
 }
 
 .btn-icon {
-  min-width: 44px;
+  min-width: 48px;
   padding-inline: 0;
 }
 
 .btn-sm {
+  min-height: 44px;
   font-size: 0.875rem;
   padding-inline: var(--sp-3);
 }
@@ -552,30 +561,52 @@ textarea:disabled {
 .btn.header-cta-full {
   display: none;
 }
-.btn.header-cta-compact {
+.btn.header-cta-mobile {
   display: inline-flex;
+  min-height: 44px;
+  padding-inline: 10px;
+  font-size: 0.825rem;
+  gap: 4px;
 }
-@media (min-width: 520px) {
+@media (min-width: 560px) {
   .btn.header-cta-full { display: inline-flex; }
-  .btn.header-cta-compact { display: none; }
+  .btn.header-cta-mobile { display: none; }
 }
 
 .btn.settings-btn-desktop {
   display: none;
 }
-@media (min-width: 960px) {
+@media (min-width: 1024px) {
   .btn.settings-btn-desktop { display: inline-flex; }
 }
 
 .btn.menu-btn-mobile {
   display: inline-flex;
+  min-height: 44px;
+  padding-inline: 10px;
+  font-size: 0.825rem;
+  gap: 4px;
 }
-@media (min-width: 960px) {
+@media (min-width: 1024px) {
   .btn.menu-btn-mobile { display: none; }
 }
 
 .btn-full {
   width: 100%;
+}
+
+/* Inline readable text-size strip on Home for 70+ readers */
+.text-size-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.text-size-strip-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
 }
 
 /* Sage secondary category/era/person tag */
@@ -1071,44 +1102,47 @@ button.tag:hover {
 }
 
 .search-input-lg {
-  min-height: 48px;
+  min-height: 52px;
   padding-left: 44px;
   padding-right: var(--sp-4);
   font-size: 1rem;
   background-color: var(--surface);
   box-shadow: var(--shadow-card);
-  border-color: var(--border-strong);
+  border-color: var(--control-border);
 }
 
 .search-input-lg.has-value {
-  padding-right: 48px;
+  padding-right: 96px;
 }
 
 .search-clear {
   position: absolute;
-  right: 4px;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
-  width: 40px;
-  height: 40px;
+  min-height: 38px;
+  padding-inline: 10px;
   border: 0;
   border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--ink-muted);
+  background: var(--bg-muted);
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
 }
 
 .search-clear:hover {
   color: var(--ink);
-  background-color: var(--bg-muted);
+  background-color: var(--border);
 }
 
 .sort-select {
-  min-height: 48px;
+  min-height: 52px;
   background-color: var(--surface);
-  border-color: var(--border-strong);
+  border-color: var(--control-border);
 }
 
 @media (min-width: 768px) {
@@ -1220,11 +1254,11 @@ button.tag:hover {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 8px;
+  padding: 6px 10px;
   border-radius: 6px;
-  background-color: rgba(26, 24, 21, 0.84);
+  background-color: rgba(26, 24, 21, 0.88);
   color: #FFFFFF;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;

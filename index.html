@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OmaOpa - Arsip Foto Keluarga Besar</title>
+    <title>OmaOpa - Album Foto Keluarga</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -19,7 +19,7 @@
             document.documentElement.classList.add('dark');
           }
           var textSize = localStorage.getItem('omaopa_text_size');
-          if (textSize === 'small' || textSize === 'normal' || textSize === 'large') {
+          if (textSize === 'normal' || textSize === 'large' || textSize === 'xlarge') {
             document.documentElement.setAttribute('data-text-size', textSize);
           }
         } catch (e) {}

@@ -182,7 +182,7 @@ export default function LightboxDialog({
           <div className="lightbox-left">
             <div className="lightbox-toolbar">
               <span className="lightbox-pos">
-                {index + 1} / {total}
+                {lang === 'id' ? `${index + 1} dari ${total}` : `${index + 1} of ${total}`}
               </span>
               <div className="lightbox-tools">
                 {!isVideo && (
@@ -311,11 +311,11 @@ export default function LightboxDialog({
                 )}
                 <button
                   type="button"
-                  className="btn btn-quiet btn-icon"
+                  className="btn btn-quiet btn-sm"
                   onClick={onClose}
-                  aria-label={d.close}
                 >
                   <X size={18} strokeWidth={1.5} aria-hidden="true" />
+                  <span>{d.close}</span>
                 </button>
               </div>
 
@@ -512,7 +512,7 @@ export default function LightboxDialog({
 
               <form onSubmit={handlePostComment} className="comment-form" noValidate>
                 <div className="field">
-                  <label htmlFor="comment-author" className="sr-only">
+                  <label htmlFor="comment-author" className="field-label">
                     {d.commentNameLabel}
                   </label>
                   <input
@@ -525,7 +525,7 @@ export default function LightboxDialog({
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="comment-body" className="sr-only">
+                  <label htmlFor="comment-body" className="field-label">
                     {d.commentBodyLabel}
                   </label>
                   <textarea

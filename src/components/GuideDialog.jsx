@@ -43,11 +43,11 @@ export default function GuideDialog({ open, d, onClose }) {
         </div>
         <button
           type="button"
-          className="btn btn-quiet btn-icon"
+          className="btn btn-quiet btn-sm"
           onClick={onClose}
-          aria-label={d.close}
         >
           <X size={18} strokeWidth={1.5} aria-hidden="true" />
+          <span>{d.close}</span>
         </button>
       </div>
 
